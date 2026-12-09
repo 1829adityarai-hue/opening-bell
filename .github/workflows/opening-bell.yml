@@ -1,0 +1,63 @@
+name: Opening Bell data
+
+on:
+  schedule:
+    - cron: "35 2 * * 1-5"      # 08:05 IST, Monday-Friday
+  workflow_dispatch:
+    inputs:
+      gift_nifty:
+        description: "GIFT Nifty level (optional, e.g. 26068)"
+        required: false
+      gift_time:
+        description: "Time shown on the poster (optional, e.g. 08:00 AM)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: opening-bell
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: generator/requirements.txt
+
+      - name: Reuse downloaded NSE files
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: nse-${{ github.run_id }}
+          restore-keys: nse-
+
+      - run: pip install -r generator/requirements.txt
+
+      - name: Build locked data
+        env:
+          POSTER_PASSWORD: ${{ secrets.POSTER_PASSWORD }}
+          GIFT_NIFTY: ${{ inputs.gift_nifty }}
+          GIFT_TIME: ${{ inputs.gift_time }}
+        run: |
+          if [ -z "$POSTER_PASSWORD" ] && [ ! -f public_key.pem ]; then
+            echo "::error::Add the POSTER_PASSWORD secret (Settings > Secrets and variables > Actions) before running."
+            exit 1
+          fi
+          python generator/build_data.py
+
+      - name: Publish
+        run: |
+          git config user.name  "opening-bell-bot"
+          git config user.email "opening-bell-bot@users.noreply.github.com"
+          git add data.enc.json
+          git diff --cached --quiet && echo "No change" && exit 0
+          git commit -m "Opening Bell data $(TZ=Asia/Kolkata date +'%d %b %Y %H:%M')"
+          git push

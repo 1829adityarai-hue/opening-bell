@@ -265,6 +265,8 @@ async function loadData(){
     try { return await decrypt(ENC, PASSWORD); }
     catch(e){ store.del('ob_pw', true); PASSWORD = null; showLock('Wrong password, or the data was re-encrypted with a new one.'); return null; }
   }
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:';
+  if (!local) { showLock('No poster data yet: run the “Opening Bell data” job on GitHub once.'); return null; }
   try { return await fetchJSON('data.json'); } catch(e){}
   const smp = await fetchJSON('data.sample.json'); smp._sample = true; return smp;
 }

@@ -132,6 +132,35 @@ def fo_ban(d: dt.date) -> list[str] | None:
     return syms
 
 
+def gift_nifty_moneycontrol():
+    """GIFT Nifty last price + time from Moneycontrol's GIFT Nifty page (its embedded page data)."""
+    import re
+    if OFFLINE:
+        return None
+    try:
+        r = requests.get("https://www.moneycontrol.com/live-index/gift-nifty", headers=HEADERS, timeout=25)
+        r.raise_for_status()
+        return parse_gift(r.text)
+    except Exception as e:  # noqa: BLE001
+        warn(f"GIFT Nifty (Moneycontrol) failed: {e.__class__.__name__}")
+        return None
+
+
+def parse_gift(html: str):
+    import re
+    m = re.search(r'"current_price":"([\d,\.]+)","name":"GIFT NIFTY"', html)
+    if not m:
+        return None
+    t = re.search(r'"name":"GIFT NIFTY"[^}]*?"lastupd":"([^"]+)"', html)
+    when = None
+    if t:
+        try:
+            when = dt.datetime.strptime(t.group(1).strip(), "%d %b, %Y %H:%M")
+        except ValueError:
+            pass
+    return {"value": float(m.group(1).replace(",", "")), "when": when}
+
+
 # --------------------------------------------------------------------------- maths
 def r5(x: float) -> int:
     return int(round(x / 5.0) * 5)
@@ -343,12 +372,19 @@ def build(args) -> dict:
     br, wt = last_close_and_pct("BZ=F"), last_close_and_pct("CL=F")
     data["commodities"] = {"asof": stamp, "brent": br and br["value"], "wti": wt and wt["value"]}
 
-    # ---- GIFT Nifty (manual input; NSE IX has no free feed)
-    gift = args.gift
-    data["gift"] = {"value": gift, "change": round(gift - nifty_close) if (gift and nifty_close) else None,
-                    "time": args.gift_time or f"{now:%I:%M %p}"}
+    # ---- GIFT Nifty: typed value wins, else Moneycontrol's GIFT Nifty page
+    gift, gtime = args.gift, args.gift_time
     if not gift:
-        warn("GIFT Nifty not entered — use Edit text, or pass it when running the job")
+        g = gift_nifty_moneycontrol()
+        if g:
+            gift = g["value"]
+            if not gtime and g["when"]:
+                gtime = g["when"].strftime("%I:%M %p")
+    data["gift"] = {"value": round(gift) if gift else None,
+                    "change": round(gift - nifty_close) if (gift and nifty_close) else None,
+                    "time": gtime or f"{now:%I:%M %p}"}
+    if not gift:
+        warn("GIFT Nifty not available — use Edit text")
 
     # ---- events
     data["events"] = upcoming_events(poster)

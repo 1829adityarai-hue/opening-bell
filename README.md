@@ -28,7 +28,7 @@ From then on it refreshes by itself every weekday at 08:05 IST.
 
 | You want to… | Do this |
 |---|---|
-| Put in the GIFT Nifty number | Click **✎ Edit text**, change it on the poster, click **✓ Done editing** — or run the workflow with the `gift_nifty` box filled in |
+| Correct the GIFT Nifty number | It is fetched from Moneycontrol automatically. To override: **✎ Edit text**, or run the workflow with the `gift_nifty` box filled in |
 | Change any number or line | **✎ Edit text**, then click the text |
 | Get the image | **⬇ Download PNG** (1520 px wide) |
 | Send it on mobile | **Share** opens WhatsApp / Instagram etc. (on desktop it copies the image) |
@@ -40,6 +40,8 @@ From then on it refreshes by itself every weekday at 08:05 IST.
 
 ## How each block is worked out
 
+Only official / primary sources are used: **NSE** (nsearchives.nseindia.com), **Yahoo Finance**, **Moneycontrol**.
+
 | Block | Source | Rule |
 |---|---|---|
 | Support / resistance | NSE index closes (Sensex from Yahoo) | Classic pivots from the previous day's high, low and close: support S1–S2, resistance R1–R2, breakdown target S3, rounded to 5 |
@@ -50,7 +52,7 @@ From then on it refreshes by itself every weekday at 08:05 IST.
 | FO Ban | NSE `fo_secban` file for the poster day | as published |
 | World markets, Brent, WTI | Yahoo Finance | last close / latest price at run time |
 | Sentiment gauge | Nifty vs 20-day average, 5-day move, India VIX | 0–1 score → Extreme Fear … Extreme Greed |
-| GIFT Nifty | **you** (no free live feed) | change = GIFT − Nifty previous close; above +60 = gap up, below −60 = gap down |
+| GIFT Nifty | Moneycontrol GIFT Nifty page (or the value you type when running the job) | change = GIFT − Nifty previous close; above +60 = gap up, below −60 = gap down |
 
 ## If the job fails
 

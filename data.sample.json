@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-09T15:00:00+05:30",
+  "market_date": "2026-12-08",
+  "poster_date": "2026-12-09",
+  "gift": { "value": 26068, "change": 133, "time": "03:00 PM" },
+  "levels": {
+    "nifty":     { "s1": 25825, "s2": 25715, "r1": 26095, "r2": 26250, "target": 25555 },
+    "banknifty": { "s1": 63935, "s2": 63710, "r1": 64545, "r2": 64930, "target": 63320 },
+    "sensex":    { "s1": 84080, "s2": 83750, "r1": 84985, "r2": 85560, "target": 83175 }
+  },
+  "nifty_remark": "Market may remain volatile.",
+  "volume": {
+    "rising":  [ { "sym": "BHARATFORG", "vol": 11733547, "avg": 1366280 },
+                 { "sym": "DATAPATTNS", "vol": 5030912,  "avg": 803186 },
+                 { "sym": "SRF",        "vol": 1239538,  "avg": 255404 } ],
+    "falling": [ { "sym": "ADANIPOWER", "vol": 1172897136, "avg": 16354601 },
+                 { "sym": "TECHM",      "vol": 11759345,  "avg": 3199661 },
+                 { "sym": "CONCOR",     "vol": 3581921,   "avg": 1093732 } ]
+  },
+  "dsma": { "above": ["GODREJPROP", "JINDALSTEL", "WAAREEENER"], "below": ["VEDL", "GODFRYPHLP", "GMRAIRPORT"] },
+  "week": { "above": ["DATAPATTNS", "BHARATFORG", "FORCEMOT"], "below": ["ADANIPOWER", "GMRAIRPORT", "GODREJCP"] },
+  "oi": {
+    "long_buildup":   [ { "sym": "APARINDS", "chg": 10.24 }, { "sym": "CHOLAFIN", "chg": 7.79 }, { "sym": "DATAPATTNS", "chg": 7.52 } ],
+    "short_covering": [ { "sym": "BHARATFORG", "chg": -14.59 }, { "sym": "HINDUNILVR", "chg": -13.21 }, { "sym": "BANKINDIA", "chg": -8.63 } ],
+    "long_unwinding": [ { "sym": "TECHM", "chg": -7.87 }, { "sym": "UJJIVANSFB", "chg": -2.99 }, { "sym": "BEL", "chg": -2.72 } ],
+    "short_buildup":  [ { "sym": "ADANIPOWER", "chg": 66.90 }, { "sym": "GODREJCP", "chg": 9.50 }, { "sym": "MPHASIS", "chg": 7.30 } ]
+  },
+  "fo_ban": ["AMBUJACEM", "APLAPOLLO", "KAYNES"],
+  "commodities": { "asof": "15:00 (09/12)", "brent": 90.77, "wti": 82.43 },
+  "events": [
+    { "region": "INDIA", "text": "CPI on 14 Dec" },
+    { "region": "UK", "text": "GDP on 11 Dec" },
+    { "region": "US", "text": "Fed Interest Rate Decision" }
+  ],
+  "world": {
+    "close_label": "Market Close on 08/12",
+    "close": [ { "name": "DJI", "value": 50738.80, "pct": 0.63 },
+               { "name": "NASDAQ", "value": 24026.10, "pct": 0.84 },
+               { "name": "FTSE", "value": 11014.35, "pct": 0.57 } ],
+    "live_label": "As on 15:00 (09/12)",
+    "live": [ { "name": "NI225", "value": 59354.99, "pct": -1.10 },
+              { "name": "HSI", "value": 22443.29, "pct": -0.49 } ]
+  },
+  "sentiment": { "label": "CONSOLIDATION", "score": 0.58, "vix": 14.43, "vix_chg": -0.53 },
+  "warnings": []
+}

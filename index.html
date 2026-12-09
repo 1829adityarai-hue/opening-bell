@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Opening Bell Generator</title>
+<style>
+@font-face{font-family:"Roboto";font-weight:400;font-style:normal;font-display:block;src:url(vendor/fonts/roboto-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Roboto";font-weight:500;font-style:normal;font-display:block;src:url(vendor/fonts/roboto-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Roboto";font-weight:700;font-style:normal;font-display:block;src:url(vendor/fonts/roboto-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Roboto";font-weight:900;font-style:normal;font-display:block;src:url(vendor/fonts/roboto-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Roboto";font-weight:900;font-style:italic;font-display:block;src:url(vendor/fonts/roboto-latin-900-italic.woff2) format("woff2")}
+
+:root{
+  --navy:#0f3a8c; --navy-d:#0a2c6e; --blue:#1a5cc0; --red:#d4231d; --red-d:#a91a16;
+  --green:#3d8b1f; --green-hd1:#8cc43f; --green-hd2:#66a32b; --gain:#2e8b2e; --loss:#d32f2f;
+  --pink:#f6dfdf; --mint:#e5efdb; --line:#dfe4ec; --ink:#1d1f24;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#121417;color:#e8eaee;font-family:Roboto,Arial,sans-serif}
+.wrap{max-width:800px;margin:0 auto;padding:14px 16px 40px}
+
+/* toolbar */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{font:500 14px Roboto,Arial,sans-serif;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;background:#2a2e35;color:#fff;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{background:#363b44}
+.btn.primary{background:#2563eb}
+.btn.primary:hover{background:#1d4fd0}
+.btn.on{background:#b45309}
+.btn[disabled]{opacity:.55;cursor:wait}
+.spacer{flex:1}
+.status{font-size:13px;color:#a8adb7;margin:12px 0 12px}
+.status.warn{color:#f5b84b}
+
+/* poster */
+.stage{overflow-x:auto}
+#poster{width:760px;background:#fff;color:var(--ink);margin:0 auto;position:relative;border-radius:10px;overflow:hidden;padding-bottom:16px}
+#poster[contenteditable="true"]{outline:3px dashed #f59e0b;outline-offset:3px}
+.hdr{position:relative;height:82px;margin-top:18px}
+.band{position:absolute;left:0;right:0;top:10px;height:52px;
+  background:repeating-linear-gradient(120deg,rgba(255,255,255,.07) 0 18px,rgba(255,255,255,0) 18px 36px),linear-gradient(90deg,#0c2f7a,#1648a8 60%,#1a56c4);
+  border-bottom:4px solid var(--red)}
+.band h1{margin:0;position:absolute;left:22px;top:9px;color:#fff;font:700 27px/34px Roboto,Arial,sans-serif;letter-spacing:.2px;white-space:nowrap}
+.band h1 .sep{font-weight:400;opacity:.85;margin:0 10px}
+.band h1 sup{font-size:12px;font-weight:700;position:relative;top:-11px;margin-left:1px;vertical-align:baseline}
+.logo{position:absolute;right:14px;top:0;width:220px;height:66px;background:#fff;border:3px solid var(--blue);border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.logo img{max-width:196px;max-height:52px}
+.wordmark{font:italic 900 34px/1 Roboto,Arial,sans-serif;letter-spacing:-.5px}
+.wordmark .t{color:#0d3fae}.wordmark .s{color:#e01e1e}
+
+.bul{list-style:none;margin:8px 0 6px;padding:0 24px 0 28px}
+.bul li{position:relative;padding-left:20px;margin:0 0 7px;font-size:13.6px;line-height:20px;text-align:justify;color:#30333a}
+.bul li:before{content:"";position:absolute;left:2px;top:6px;width:7px;height:7px;background:var(--red);transform:rotate(45deg)}
+.bul b{color:var(--navy)} .bul b.up{color:var(--green)} .bul b.dn{color:var(--red)} .bul b.flat{color:#7a5d00}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px}
+.sec-t{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--navy);font:700 16px Roboto,Arial,sans-serif;margin:8px 0 8px}
+.sec-t svg{flex:none}
+.card{border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card .ch{color:#fff;text-align:center;font:700 15px/27px Roboto,Arial,sans-serif;text-shadow:0 1px 0 rgba(0,0,0,.15)}
+.ch.green{background:linear-gradient(#93c947,#67a22c)} .ch.red{background:linear-gradient(#d83a31,#ab1d17)} .ch.blue{background:linear-gradient(#1f60c4,#0c3586)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font:500 11px/19px Roboto,Arial,sans-serif;color:#555b66;border-right:1px solid var(--line)}
+th:last-child,td:last-child{border-right:0}
+td{text-align:center;font:400 13px/22px Roboto,Arial,sans-serif;border-top:1px solid var(--line);border-right:1px solid var(--line);color:#23262c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.sym{font-weight:500}
+tr.mint th{background:var(--mint)} tr.pink th{background:var(--pink)}
+th.mint{background:var(--mint)} th.pink{background:var(--pink)}
+tbody tr:nth-child(even) td{background:#f7f9fc}
+
+.oi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 14px;margin-top:2px}
+.oibox{border:2px solid;border-radius:10px;padding:5px 8px 7px;text-align:center;background:linear-gradient(#fff,#fbfcfd)}
+.oibox.g{border-color:#7cb342} .oibox.r{border-color:#e05250}
+.oibox h4{margin:0 0 4px;font:700 14.5px/22px Roboto,Arial,sans-serif;border-bottom:1px solid #e3e6ea;padding-bottom:3px}
+.oibox.g h4{color:var(--green)} .oibox.r h4{color:#d1302a}
+.oibox div{font:400 12.6px/21px Roboto,Arial,sans-serif;color:#23262c;white-space:nowrap}
+.pos{color:var(--gain)} .neg{color:var(--loss)}
+
+.bottom{display:grid;grid-template-columns:1fr 1fr 1.1fr 1.07fr;gap:10px;padding:0 14px;margin-top:12px}
+.tile{border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.07);display:flex;flex-direction:column}
+.tile .th{background:linear-gradient(#1a55b8,#0c3587);color:#fff;font:700 15px/32px Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;border-bottom:3px solid var(--red)}
+.tile .tb{padding:8px 9px 9px;flex:1;display:flex;flex-direction:column}
+.ban{color:#c62828;font:700 14.5px/20px Roboto,Arial,sans-serif;text-align:center}
+.asof{font-size:10.5px;color:#666b75;text-align:center;margin:4px 0 6px}
+.crude{display:flex;justify-content:space-between;font:700 12.5px/19px Roboto,Arial,sans-serif;color:#23262c;padding:0 2px}
+.crude span:last-child{font-weight:500}
+.ev{margin-bottom:8px}
+.ev .tag{display:inline-block;background:var(--navy);color:#fff;font:700 8.5px/13px Roboto,Arial,sans-serif;padding:0 4px;border-radius:2px;letter-spacing:.3px}
+.ev div{font:500 12.6px/18px Roboto,Arial,sans-serif;color:#2c2f35;margin-top:3px}
+.wm-l{font-size:10.5px;color:#555b66;margin:2px 0 4px}
+.wm{display:grid;grid-template-columns:52px 1fr 52px;font:400 12.4px/24px Roboto,Arial,sans-serif;color:#23262c}
+.wm b{font-weight:700}.wm span:nth-child(2){text-align:left;padding-left:12px}.wm span:last-child{text-align:right}
+.wm-sep{border-top:1px solid var(--line);margin:6px 0 5px}
+.gauge{text-align:center;padding-top:6px}
+.slabel{font:700 16.5px/20px Roboto,Arial,sans-serif;letter-spacing:.3px;margin-top:2px}
+.vix{font-size:10.5px;color:#4b505a;margin-top:6px}
+.foot{height:9px;margin-top:14px;background:linear-gradient(var(--blue) 0 55%,#fff 55% 70%,var(--red) 70%)}
+
+/* lock screen */
+#lock{position:fixed;inset:0;background:#0e1013;display:none;align-items:center;justify-content:center;z-index:50}
+#lock .box{background:#1b1e23;border:1px solid #2b2f36;border-radius:14px;padding:28px 26px;width:330px;text-align:center}
+#lock .box .logo{position:static;margin:0 auto 18px}
+#lock h2{margin:0 0 4px;font:700 18px Roboto,Arial,sans-serif}
+#lock p{margin:0 0 16px;color:#9aa0aa;font-size:13px}
+#lock input{width:100%;padding:11px 12px;border-radius:8px;border:1px solid #39404a;background:#111317;color:#fff;font-size:15px;margin-bottom:10px}
+#lock .err{color:#f87171;font-size:13px;min-height:18px;margin-top:6px}
+#settings{display:none;background:#1b1e23;border:1px solid #2b2f36;border-radius:10px;padding:12px 14px;margin-top:12px;font-size:13px;color:#c4c8cf}
+#settings label{display:block;margin:6px 0 3px}
+#settings input{width:100%;padding:8px 10px;border-radius:6px;border:1px solid #39404a;background:#111317;color:#fff;font-size:13px}
+#settings .row{display:flex;gap:8px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#22262d;color:#fff;border:1px solid #3a3f48;padding:10px 16px;border-radius:8px;font-size:14px;display:none;z-index:60}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <form class="box" id="lockForm" autocomplete="off">
+    <div class="logo"><span class="wordmark"><span class="t">Trade</span><span class="s">swift</span></span></div>
+    <h2>Opening Bell Generator</h2>
+    <p>Enter the password to unlock today's data.</p>
+    <input type="password" id="pw" placeholder="Password" autofocus>
+    <button class="btn primary" style="width:100%;justify-content:center" type="submit">Unlock</button>
+    <div class="err" id="pwErr"></div>
+  </form>
+</div>
+
+<div class="wrap">
+  <div class="toolbar">
+    <button class="btn primary" id="bGen">⟳ Generate today's poster</button>
+    <button class="btn" id="bPng">⬇ Download PNG</button>
+    <button class="btn" id="bShare">Share</button>
+    <button class="btn" id="bEdit">✎ Edit text</button>
+    <span class="spacer"></span>
+    <button class="btn" id="bSet" title="Settings">⚙</button>
+    <button class="btn" id="bLock">Lock</button>
+  </div>
+  <div id="settings">
+    <b>Auto-generate (optional)</b> — lets “Generate today's poster” run the GitHub workflow that refreshes the data. Without it, the button just reloads the latest data.
+    <label>Repository (owner/repo)</label><input id="sRepo" placeholder="your-github-name/opening-bell">
+    <label>GitHub token (fine-grained, Actions: read &amp; write on this repo only)</label><input id="sTok" type="password" placeholder="github_pat_…">
+    <div class="row"><button class="btn primary" id="sSave">Save on this device</button><button class="btn" id="sClear">Remove token</button></div>
+  </div>
+  <div class="status" id="status">Loading…</div>
+
+  <div class="stage">
+  <div id="poster">
+    <div class="hdr">
+      <div class="band"><h1><span id="pTitle">Opening Bell</span><span class="sep">|</span><span id="pDate"></span></h1></div>
+      <div class="logo" id="logoBox"><img id="logoImg" src="logo.png" alt="Tradeswift" onerror="this.outerHTML='&lt;span class=&quot;wordmark&quot;&gt;&lt;span class=&quot;t&quot;&gt;Trade&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;swift&lt;/span&gt;&lt;/span&gt;'"></div>
+    </div>
+
+    <ul class="bul" id="bullets"></ul>
+
+    <div class="grid2">
+      <div>
+        <div class="sec-t"><svg width="34" height="34" viewBox="0 0 34 34"><g stroke="#2b2b2b" stroke-width="1.4" fill="none"><path d="M3 3v28h28"/><path d="M9 8v18M15 5v16M21 10v16M27 7v14"/></g><g fill="#fff" stroke="#2b2b2b" stroke-width="1.4"><rect x="7" y="12" width="4" height="9"/><rect x="13" y="8" width="4" height="9"/><rect x="19" y="14" width="4" height="8"/><rect x="25" y="10" width="4" height="7"/></g></svg>Unusual Volume</div>
+        <div class="card"><div class="ch green">Rising</div>
+          <table><thead><tr class="mint"><th>Stocks</th><th id="volHd1">Volume</th><th>Average</th></tr></thead><tbody id="volUp"></tbody></table></div>
+        <div class="card"><div class="ch red">Falling</div>
+          <table><thead><tr class="pink"><th>Stocks</th><th id="volHd2">Volume</th><th>Average</th></tr></thead><tbody id="volDn"></tbody></table></div>
+      </div>
+      <div>
+        <div class="sec-t"><svg width="34" height="34" viewBox="0 0 34 34"><rect x="5" y="20" width="5" height="11" fill="#e53935"/><rect x="12" y="15" width="5" height="16" fill="#fbc02d"/><rect x="19" y="18" width="5" height="13" fill="#43a047"/><rect x="26" y="11" width="5" height="20" fill="#1e88e5"/><path d="M4 18 L12 10 L19 14 L30 3" stroke="#2e7d32" stroke-width="2.2" fill="none"/><path d="M25 3h6v6" stroke="#2e7d32" stroke-width="2.2" fill="none"/></svg>Stocks in Focus</div>
+        <div class="card"><div class="ch blue">Close with respect to 30 DSMA</div>
+          <table><thead><tr><th class="mint">Above</th><th class="pink">Below</th></tr></thead><tbody id="dsma"></tbody></table></div>
+        <div class="card"><div class="ch blue">Breaching previous week high/low</div>
+          <table><thead><tr><th class="mint">Above</th><th class="pink">Below</th></tr></thead><tbody id="week"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="sec-t" style="margin-top:4px"><svg width="34" height="30" viewBox="0 0 34 30"><path d="M2 24c6 0 8 3 14 3h14" stroke="#555" stroke-width="1.6" fill="none"/><path d="M3 20h10l3 3" stroke="#d4231d" stroke-width="2" fill="none"/><rect x="12" y="13" width="4" height="9" fill="#fbc02d"/><rect x="18" y="9" width="4" height="13" fill="#43a047"/><rect x="24" y="4" width="4" height="18" fill="#1e88e5"/><rect x="6" y="16" width="4" height="6" fill="#e53935"/></svg>Derivative Positions (Based on OI)</div>
+    <div class="oi">
+      <div class="oibox g"><h4>Long Buildup</h4><div id="oiLB"></div></div>
+      <div class="oibox r"><h4>Short Covering</h4><div id="oiSC"></div></div>
+      <div class="oibox g"><h4>Long Unwinding</h4><div id="oiLU"></div></div>
+      <div class="oibox r"><h4>Short Buildup</h4><div id="oiSB"></div></div>
+    </div>
+
+    <div class="bottom">
+      <div class="tile"><div class="th"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#fff"/><circle cx="11" cy="11" r="7.2" fill="none" stroke="#e53935" stroke-width="2.4"/><path d="M6 16 16 6" stroke="#e53935" stroke-width="2.4"/></svg>FO Ban</div>
+        <div class="tb"><div class="ban" id="ban"></div>
+          <div style="text-align:center;margin-top:8px"><svg width="62" height="34" viewBox="0 0 62 34"><g fill="#1b1b1b"><rect x="4" y="12" width="17" height="20" rx="3"/><rect x="22" y="12" width="17" height="20" rx="3"/><rect x="40" y="12" width="17" height="20" rx="3"/><rect x="13" y="2" width="17" height="16" rx="3"/><rect x="31" y="2" width="17" height="16" rx="3"/></g><g fill="#f2b705"><rect x="4" y="19" width="17" height="3"/><rect x="22" y="19" width="17" height="3"/><rect x="40" y="19" width="17" height="3"/><rect x="13" y="8" width="17" height="2.5"/><rect x="31" y="8" width="17" height="2.5"/></g></svg></div>
+          <div class="asof" id="crudeAsof"></div>
+          <div class="crude"><span>BRENT</span><span id="brent"></span></div>
+          <div class="crude"><span>WTI</span><span id="wti"></span></div>
+        </div></div>
+      <div class="tile"><div class="th"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="1" y="3" width="20" height="18" rx="3" fill="#fff"/><rect x="1" y="3" width="20" height="6" rx="3" fill="#e53935"/><g fill="#1a55b8"><rect x="4" y="11" width="3" height="3"/><rect x="9.5" y="11" width="3" height="3"/><rect x="15" y="11" width="3" height="3"/><rect x="4" y="16" width="3" height="3"/><rect x="9.5" y="16" width="3" height="3"/></g></svg>Events</div>
+        <div class="tb" id="events"></div></div>
+      <div class="tile"><div class="th"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#fff"/><circle cx="11" cy="11" r="8" fill="#1e88e5"/><path d="M6 7c2 0 3 1 3 3s2 2 2 4-1 3-1 4M13 4c0 2 2 2 3 3s0 3 2 4" stroke="#7cc04b" stroke-width="2.4" fill="none"/></svg>World Markets</div>
+        <div class="tb"><div class="wm-l" id="wmL1"></div><div id="wm1"></div><div class="wm-sep"></div><div class="wm-l" id="wmL2"></div><div id="wm2"></div></div></div>
+      <div class="tile"><div class="th">Market Sentiment</div>
+        <div class="tb gauge"><svg id="gauge" width="150" height="96" viewBox="0 0 150 96"></svg>
+          <div class="slabel" id="sLabel"></div><div class="vix" id="vix"></div></div></div>
+    </div>
+    <div class="foot"></div>
+  </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="vendor/html-to-image.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, s){ try { return (s ? sessionStorage : localStorage).getItem(k); } catch(e){ return null; } },
+  set(k, v, s){ try { (s ? sessionStorage : localStorage).setItem(k, v); } catch(e){} },
+  del(k, s){ try { (s ? sessionStorage : localStorage).removeItem(k); } catch(e){} }
+};
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+let DATA = null, PASSWORD = store.get('ob_pw', true), ENC = null, editing = false;
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inr = n => (n == null || isNaN(n)) ? '–' : Math.round(n).toLocaleString('en-IN');
+const lvl = n => (n == null || isNaN(n)) ? '–' : Math.round(n);
+const pct = n => (n == null || isNaN(n)) ? '' : (n > 0 ? '+' : '') + Number(n).toFixed(2) + '%';
+const signed = n => (n == null || isNaN(n)) ? '' : (n > 0 ? '' : '') + Number(n).toFixed(2) + '%';
+const cls = n => n > 0 ? 'pos' : n < 0 ? 'neg' : '';
+function parseISO(d){ const [y,m,dd] = d.slice(0,10).split('-').map(Number); return new Date(y, m-1, dd); }
+function ord(n){ const s = (n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({1:'st',2:'nd',3:'rd'}[n % 10] || 'th'); return s.toUpperCase(); }
+function ddmm(d){ return String(d.getDate()).padStart(2,'0') + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function toast(msg, ms = 2600){ const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', ms); }
+function setStatus(msg, warn){ const s = $('status'); s.textContent = msg; s.className = 'status' + (warn ? ' warn' : ''); }
+
+/* ---------- crypto (AES-256-GCM, PBKDF2-SHA256) ---------- */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function pwKey(meta, password, usage){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(meta.salt), iterations:meta.iter || 250000, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, false, usage);
+}
+let PRIV = null;
+async function decrypt(enc, password){
+  if (enc.v === 2) {               // data locked with the repo's public key; password unlocks the private key
+    if (!PRIV || PRIV.pw !== password) {
+      const meta = await fetchJSON('key.enc.json');
+      const der = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(meta.iv)}, await pwKey(meta, password, ['decrypt']), b64(meta.ct));
+      PRIV = {pw: password, key: await crypto.subtle.importKey('pkcs8', der, {name:'RSA-OAEP', hash:'SHA-256'}, false, ['decrypt'])};
+    }
+    const raw = await crypto.subtle.decrypt({name:'RSA-OAEP'}, PRIV.key, b64(enc.ek));
+    const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(enc.iv)}, k, b64(enc.ct))));
+  }
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(enc.salt), iterations:enc.iter || 250000, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(enc.iv)}, key, b64(enc.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+/* ---------- data loading ---------- */
+async function fetchJSON(name){
+  const r = await fetch(name + '?t=' + Date.now(), {cache:'no-store'});
+  if (!r.ok) throw new Error(name + ' ' + r.status);
+  return r.json();
+}
+async function loadData(){
+  if (window.EMBEDDED_DATA) return window.EMBEDDED_DATA;
+  try { ENC = await fetchJSON('data.enc.json'); } catch(e){ ENC = null; }
+  if (ENC){
+    if (!PASSWORD) { showLock(); return null; }
+    try { return await decrypt(ENC, PASSWORD); }
+    catch(e){ store.del('ob_pw', true); PASSWORD = null; showLock('Wrong password, or the data was re-encrypted with a new one.'); return null; }
+  }
+  try { return await fetchJSON('data.json'); } catch(e){}
+  const smp = await fetchJSON('data.sample.json'); smp._sample = true; return smp;
+}
+function showLock(err){ $('lock').style.display = 'flex'; $('pwErr').textContent = err || ''; setTimeout(() => $('pw').focus(), 50); }
+$('lockForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const pw = $('pw').value;
+  if (!pw) return;
+  try {
+    if (!ENC) ENC = await fetchJSON('data.enc.json');
+    DATA = await decrypt(ENC, pw);
+    PASSWORD = pw; store.set('ob_pw', pw, true);
+    $('pw').value = ''; $('lock').style.display = 'none';
+    render(DATA);
+  } catch(e){ $('pwErr').textContent = 'Incorrect password.'; }
+});
+
+/* ---------- render ---------- */
+function rowsVol(list){
+  return (list || []).map(r => `<tr><td class="sym">${esc(r.sym)}</td><td>${inr(r.vol)}</td><td>${inr(r.avg)}</td></tr>`).join('')
+    || '<tr><td colspan="3">—</td></tr>';
+}
+function rowsPair(a, b){
+  const n = Math.max((a||[]).length, (b||[]).length, 1), out = [];
+  for (let i = 0; i < n; i++) out.push(`<tr><td class="sym">${esc((a||[])[i] || '')}</td><td class="sym">${esc((b||[])[i] || '')}</td></tr>`);
+  return out.join('');
+}
+function oiList(list){ return (list || []).map(r => `<div>${esc(r.sym)} <span class="${cls(r.chg)}">(${signed(r.chg)})</span></div>`).join('') || '<div>—</div>'; }
+function wmRows(list){ return (list || []).map(r => `<div class="wm"><b>${esc(r.name)}</b><span>${r.value == null ? '–' : Number(r.value).toFixed(2)}</span><span class="${cls(r.pct)}">${pct(r.pct)}</span></div>`).join(''); }
+
+function levelLine(name, L, extra){
+  if (!L) return '';
+  const s = name === 'Nifty' ? 'Nifty support levels at' : name + ' support';
+  const r = name === 'Nifty' ? 'and resistance levels' : 'and resistance at';
+  const it = name === 'Nifty' ? 'and it can accelerate' : 'and can accelerate';
+  return `<li>${s} <b>${lvl(L.s1)}-${lvl(L.s2)}</b> ${r} <b>${lvl(L.r1)}-${lvl(L.r2)}</b>. Bearish mood will activate only below <b>${lvl(L.s2)}</b> ${it} towards <b>${lvl(L.target)}</b> marks.${extra ? ' ' + esc(extra) : ''}</li>`;
+}
+
+function gaugeSVG(score){
+  const cx = 75, cy = 78, R = 58, w = 22, cols = ['#e53935','#f57c00','#fbc02d','#9ccc65','#43a047'];
+  const pt = (a, r) => [cx + r * Math.cos(Math.PI * a / 180), cy - r * Math.sin(Math.PI * a / 180)];
+  let s = '';
+  for (let i = 0; i < 5; i++){
+    const a0 = 180 - i * 36, a1 = a0 - 36 + 1.2;
+    const [x0,y0] = pt(a0, R), [x1,y1] = pt(a1, R);
+    s += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${cols[i]}" stroke-width="${w}" fill="none"/>`;
+  }
+  const sc = Math.max(0, Math.min(1, score ?? .5)), a = 180 - sc * 180, [nx, ny] = pt(a, R - 4);
+  s += `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#1f1f1f" stroke-width="3.2" stroke-linecap="round"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="#fff" stroke="#1f1f1f" stroke-width="2.6"/>`;
+  s += `<text x="8" y="94" font-size="8" fill="#555" font-family="Roboto,Arial">Fear</text><text x="124" y="94" font-size="8" fill="#555" font-family="Roboto,Arial">Greed</text>`;
+  return s;
+}
+const SENT_COL = ['#c62828','#e65100','#d4a017','#7cb342','#2e7d32'];
+
+function render(d){
+  DATA = d;
+  const pd = parseISO(d.poster_date), md = parseISO(d.market_date);
+  $('pDate').innerHTML = `${pd.getDate()}<sup>${ord(pd.getDate())}</sup> ${MONTHS[pd.getMonth()]} ${pd.getFullYear()}`;
+
+  // opening bullet
+  const g = d.gift || {}, ch = Number(g.change);
+  let bias = d.open_bias, bcls = 'flat';
+  if (!bias) bias = isNaN(ch) ? 'flat' : ch >= 60 ? 'gap up' : ch <= -60 ? 'gap down' : ch > 0 ? 'flat to positive' : ch < 0 ? 'flat to negative' : 'flat';
+  if (/up|positive/.test(bias)) bcls = 'up'; else if (/down|negative/.test(bias)) bcls = 'dn';
+  const giftTxt = g.value != null ? `${lvl(g.value)} (${ch > 0 ? '' : ''}${lvl(ch)} pts)` : '—';
+  let html = `<li>Benchmark Index Nifty expected to open <b class="${bcls}">${esc(bias)}</b> as GIFT Nifty trading at <b>${giftTxt}</b> in early morning around (${esc(g.time || '08:00 AM')}).</li>`;
+  html += levelLine('Nifty', d.levels?.nifty, d.nifty_remark);
+  html += levelLine('Bank Nifty', d.levels?.banknifty);
+  html += levelLine('Sensex', d.levels?.sensex);
+  $('bullets').innerHTML = html;
+
+  const vh = ddmm(md) + ' Volume';
+  $('volHd1').textContent = vh; $('volHd2').textContent = vh;
+  $('volUp').innerHTML = rowsVol(d.volume?.rising);
+  $('volDn').innerHTML = rowsVol(d.volume?.falling);
+  $('dsma').innerHTML = rowsPair(d.dsma?.above, d.dsma?.below);
+  $('week').innerHTML = rowsPair(d.week?.above, d.week?.below);
+
+  $('oiLB').innerHTML = oiList(d.oi?.long_buildup);
+  $('oiSC').innerHTML = oiList(d.oi?.short_covering);
+  $('oiLU').innerHTML = oiList(d.oi?.long_unwinding);
+  $('oiSB').innerHTML = oiList(d.oi?.short_buildup);
+
+  $('ban').innerHTML = (d.fo_ban && d.fo_ban.length) ? d.fo_ban.map(esc).join('<br>') : '<span style="color:#2e7d32">NO STOCK<br>IN BAN</span>';
+  const c = d.commodities || {};
+  $('crudeAsof').textContent = c.asof ? 'As on ' + c.asof : '';
+  $('brent').textContent = c.brent != null ? '$ ' + Number(c.brent).toFixed(2) : '–';
+  $('wti').textContent = c.wti != null ? '$ ' + Number(c.wti).toFixed(2) : '–';
+
+  $('events').innerHTML = (d.events || []).slice(0, 3).map(e => `<div class="ev"><span class="tag">${esc(e.region)}</span><div>${esc(e.text)}</div></div>`).join('') || '<div class="ev"><div>No major events</div></div>';
+
+  const w = d.world || {};
+  $('wmL1').textContent = w.close_label || ''; $('wm1').innerHTML = wmRows(w.close);
+  $('wmL2').textContent = w.live_label || ''; $('wm2').innerHTML = wmRows(w.live);
+
+  const s = d.sentiment || {}, sc = s.score ?? .5;
+  $('gauge').innerHTML = gaugeSVG(sc);
+  $('sLabel').textContent = s.label || '';
+  $('sLabel').style.color = SENT_COL[Math.min(4, Math.floor(sc * 5))];
+  $('vix').innerHTML = s.vix != null ? `India VIX ${Number(s.vix).toFixed(2)} (<span class="${cls(-s.vix_chg)}">${s.vix_chg > 0 ? '+' : ''}${Number(s.vix_chg).toFixed(2)}</span>)` : '';
+
+  const gen = d.generated_at ? new Date(d.generated_at) : null;
+  const genTxt = gen ? gen.toLocaleString('en-IN', {timeZone:'Asia/Kolkata', day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit'}) + ' IST' : '—';
+  const warn = (d.warnings || []).length;
+  setStatus((d._sample ? 'SAMPLE data — the daily job has not run yet · ' : '') + `Data generated ${genTxt} · market data of ${md.getDate()} ${MONTHS[md.getMonth()]} ${md.getFullYear()}` + (warn ? ` · ⚠ ${d.warnings.join('; ')}` : ''), !!warn);
+  if (editing) toggleEdit(false);
+}
+
+/* ---------- actions ---------- */
+function toggleEdit(on){
+  editing = on ?? !editing;
+  $('poster').contentEditable = editing ? 'true' : 'false';
+  $('bEdit').classList.toggle('on', editing);
+  $('bEdit').textContent = editing ? '✓ Done editing' : '✎ Edit text';
+  if (editing) toast('Click any text on the poster to change it');
+}
+$('bEdit').onclick = () => toggleEdit();
+
+function fileName(){
+  const pd = DATA ? parseISO(DATA.poster_date) : new Date();
+  return `Opening-Bell-${pd.getDate()}-${MONTHS[pd.getMonth()].slice(0,3)}-${pd.getFullYear()}.png`;
+}
+async function posterBlob(){
+  if (editing) toggleEdit(false);
+  await document.fonts.ready;
+  const node = $('poster');
+  const opts = {pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: true, style: {borderRadius: '0', margin: '0'}};
+  await htmlToImage.toBlob(node, opts);           // warm-up pass (Safari font embedding)
+  return htmlToImage.toBlob(node, opts);
+}
+async function withBusy(btn, fn){ btn.disabled = true; try { await fn(); } catch(e){ console.error(e); toast('Something went wrong: ' + e.message, 4000); } finally { btn.disabled = false; } }
+
+$('bPng').onclick = () => withBusy($('bPng'), async () => {
+  const blob = await posterBlob();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName();
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+$('bShare').onclick = () => withBusy($('bShare'), async () => {
+  const blob = await posterBlob(), file = new File([blob], fileName(), {type:'image/png'});
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file], title:'Opening Bell'}); } catch(e){ if (e.name !== 'AbortError') throw e; }
+  } else if (navigator.clipboard && window.ClipboardItem) {
+    await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]); toast('Poster copied — paste it into WhatsApp / email');
+  } else { $('bPng').click(); }
+});
+$('bLock').onclick = () => { store.del('ob_pw', true); PASSWORD = null; DATA = null; $('bullets').innerHTML = ''; if (ENC) showLock(); else toast('No password set (running on local data)'); };
+
+/* settings + generate */
+function guessRepo(){
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  return m ? `${m[1]}/${location.pathname.split('/').filter(Boolean)[0] || m[1] + '.github.io'}` : '';
+}
+$('bSet').onclick = () => { const s = $('settings'); s.style.display = s.style.display === 'block' ? 'none' : 'block'; $('sRepo').value = store.get('ob_repo') || guessRepo(); $('sTok').value = store.get('ob_tok') ? '••••••••' : ''; };
+$('sSave').onclick = () => { store.set('ob_repo', $('sRepo').value.trim()); const t = $('sTok').value.trim(); if (t && !t.startsWith('•')) store.set('ob_tok', t); toast('Saved on this device'); $('settings').style.display = 'none'; };
+$('sClear').onclick = () => { store.del('ob_tok'); $('sTok').value = ''; toast('Token removed'); };
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+$('bGen').onclick = () => withBusy($('bGen'), async () => {
+  const tok = store.get('ob_tok'), repo = store.get('ob_repo') || guessRepo();
+  const before = DATA?.generated_at;
+  if (tok && repo) {
+    setStatus('Starting the data job on GitHub…');
+    const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/opening-bell.yml/dispatches`, {
+      method:'POST', headers:{'Authorization':'Bearer ' + tok, 'Accept':'application/vnd.github+json'}, body: JSON.stringify({ref:'main'})});
+    if (r.status !== 204) throw new Error('GitHub said ' + r.status + ' — check the token and repo in ⚙');
+    const t0 = Date.now();
+    while (Date.now() - t0 < 8 * 60 * 1000) {
+      await sleep(15000);
+      setStatus(`Fetching fresh market data… ${Math.round((Date.now() - t0) / 1000)}s (usually 2–4 min)`);
+      try { const d = await loadData(); if (d && d.generated_at !== before) { render(d); toast('Fresh poster ready'); return; } } catch(e){}
+    }
+    throw new Error('Timed out — open the Actions tab on GitHub to see what happened');
+  } else {
+    const d = await loadData(); if (d) { render(d); toast(d.generated_at === before ? 'Already showing the latest data' : 'Loaded latest data'); }
+  }
+});
+
+(async () => { try { const d = await loadData(); if (d) render(d); } catch(e){ setStatus('Could not load data: ' + e.message, true); } })();
+})();
+</script>
+</body>
+</html>

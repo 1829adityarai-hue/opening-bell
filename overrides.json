@@ -1,0 +1,7 @@
+{
+  "_how_to_use": "Add a block for a poster date to replace any value on that day's poster. Example below (delete or change it).",
+  "2026-12-09": {
+    "gift": { "value": 26068, "time": "08:00 AM" },
+    "nifty_remark": "Market may remain volatile."
+  }
+}
